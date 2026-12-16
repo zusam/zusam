@@ -1,11 +1,11 @@
 # Integration Tests
 
-Pytest + httpxyz integration test framework for Zusam that runs against the production Docker image.
+Pytest + httpx2 integration test framework for Zusam that runs against the production Docker image.
 
 ## Prerequisites
 
 - Docker and Docker Compose
-- Python 3.10+
+- Python 3.11+
 - The `zusam` Docker image built locally
 
 ## Quick Start
@@ -53,7 +53,7 @@ Each test starts with a fresh database via the `fresh_db` fixture:
 ### Basic test with login flow
 
 ```python
-def test_example(client: httpxyz.Client, default_group_id: str):
+def test_example(client: httpx2.Client, default_group_id: str):
     # Login
     response = client.post("/api/login", json={"login": "zusam", "password": "zusam"})
     api_key = response.json()["api_key"]
@@ -66,7 +66,7 @@ def test_example(client: httpxyz.Client, default_group_id: str):
 ### Using pre-authenticated client
 
 ```python
-def test_with_auth(auth_client: httpxyz.Client, default_group_id: str):
+def test_with_auth(auth_client: httpx2.Client, default_group_id: str):
     # No login needed - auth_client has the API key header set
     response = auth_client.post(
         "/api/messages", json={"group": default_group_id, "data": {"text": "Hello!"}}

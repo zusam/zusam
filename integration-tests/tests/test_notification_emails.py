@@ -23,7 +23,7 @@ reaches Mailpit through the path under test.
 import time
 from collections.abc import Callable
 
-import httpxyz
+import httpx2
 import pytest
 
 from conftest import (
@@ -51,19 +51,17 @@ WEBCRON_DELIVERY_TIMEOUT = 25
 
 def mailpit_clear() -> None:
     """Delete all messages held by Mailpit."""
-    httpxyz.delete(f"{MAILPIT_API_URL}/api/v1/messages", timeout=5).raise_for_status()
+    httpx2.delete(f"{MAILPIT_API_URL}/api/v1/messages", timeout=5).raise_for_status()
 
 
 def mailpit_to(recipient: str) -> list:
     """Return the Mailpit messages addressed to *recipient*."""
-    r = httpxyz.get(f"{MAILPIT_API_URL}/api/v1/messages", timeout=5)
+    r = httpx2.get(f"{MAILPIT_API_URL}/api/v1/messages", timeout=5)
     r.raise_for_status()
     return [m for m in r.json().get("messages", []) if recipient in str(m.get("To", []))]
 
 
-def create_notified_user(
-    client: httpxyz.Client, auth_client: httpxyz.Client, recipient: str
-) -> str:
+def create_notified_user(client: httpx2.Client, auth_client: httpx2.Client, recipient: str) -> str:
     """Sign up *recipient* in the seeded group and opt them into immediate
     notification emails.  Returns the new user's id."""
     invite_key = auth_client.get(f"/api/groups/{SEEDED_GROUP_ID}").json()["inviteKey"]
@@ -83,7 +81,7 @@ def create_notified_user(
     return user_id
 
 
-def arm_pending_notification(auth_client: httpxyz.Client, user_id: str) -> None:
+def arm_pending_notification(auth_client: httpx2.Client, user_id: str) -> None:
     """Create a notification for *user_id* and make it due for emailing.
 
     NotificationEmails only emails notifications created strictly after the

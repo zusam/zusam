@@ -5,7 +5,7 @@ import subprocess
 import time
 from pathlib import Path
 
-import httpxyz
+import httpx2
 import pytest
 
 # Test configuration
@@ -103,10 +103,10 @@ def api_ready(api_url: str) -> None:
 
     for attempt in range(max_attempts):
         try:
-            response = httpxyz.get(f"{api_url}/api/info", timeout=5)
+            response = httpx2.get(f"{api_url}/api/info", timeout=5)
             if response.status_code == 200:
                 return
-        except httpxyz.RequestError:
+        except httpx2.RequestError:
             pass
 
         if attempt < max_attempts - 1:
@@ -168,22 +168,22 @@ def fresh_db(configure_email) -> None:
 
 
 @pytest.fixture
-def client(api_url: str, fresh_db) -> httpxyz.Client:
-    """Return an unauthenticated httpxyz client with the base URL configured."""
-    with httpxyz.Client(base_url=api_url, timeout=30) as c:
+def client(api_url: str, fresh_db) -> httpx2.Client:
+    """Return an unauthenticated httpx2 client with the base URL configured."""
+    with httpx2.Client(base_url=api_url, timeout=30) as c:
         yield c
 
 
 @pytest.fixture
-def auth_client(api_url: str, fresh_db) -> httpxyz.Client:
+def auth_client(api_url: str, fresh_db) -> httpx2.Client:
     """
-    Return an authenticated httpxyz client using the seeded API key.
+    Return an authenticated httpx2 client using the seeded API key.
 
     This uses the deterministic API key generated from the test seed,
     avoiding the need to perform login for each test.
     """
     headers = {"X-AUTH-TOKEN": SEEDED_USER_SECRET_KEY}
-    with httpxyz.Client(base_url=api_url, headers=headers, timeout=30) as c:
+    with httpx2.Client(base_url=api_url, headers=headers, timeout=30) as c:
         yield c
 
 

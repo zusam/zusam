@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import httpxyz
+import httpx2
 import pytest
 
 from conftest import run_console
@@ -26,7 +26,7 @@ MINIATURES = [
 JPEG_MAGIC = b"\xff\xd8\xff"
 
 
-def upload(client: httpxyz.Client, name: str, mime_type: str) -> dict:
+def upload(client: httpx2.Client, name: str, mime_type: str) -> dict:
     """Upload a file from the integration-tests directory and return its metadata."""
     files = {"file": (name, (MEDIA_DIR / name).read_bytes(), mime_type)}
     response = client.post("/api/files", files=files)
@@ -34,7 +34,7 @@ def upload(client: httpxyz.Client, name: str, mime_type: str) -> dict:
     return response.json()
 
 
-def test_upload_image(auth_client: httpxyz.Client, test_image_bytes: bytes):
+def test_upload_image(auth_client: httpx2.Client, test_image_bytes: bytes):
     """
     Test uploading an image file.
 
@@ -58,7 +58,7 @@ def test_upload_image(auth_client: httpxyz.Client, test_image_bytes: bytes):
 
 @pytest.mark.parametrize("miniature", MINIATURES)
 @pytest.mark.parametrize(("name", "mime_type"), MEDIA_FILES)
-def test_miniature(auth_client: httpxyz.Client, name: str, mime_type: str, miniature: str):
+def test_miniature(auth_client: httpx2.Client, name: str, mime_type: str, miniature: str):
     """The API makes a JPEG miniature of each supported media type."""
     file_data = upload(auth_client, name, mime_type)
     assert file_data["type"] == mime_type
@@ -70,7 +70,7 @@ def test_miniature(auth_client: httpxyz.Client, name: str, mime_type: str, minia
     assert response.content.startswith(JPEG_MAGIC)
 
 
-def test_convert_video(auth_client: httpxyz.Client, default_group_id: str):
+def test_convert_video(auth_client: httpx2.Client, default_group_id: str):
     """
     zusam:convert:video converts a raw video to mp4 with ffmpeg.
 
