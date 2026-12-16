@@ -45,6 +45,16 @@ compile-webapp: dev
 		$(DEV_OCI_IMAGE) \
 		make compile-webapp-local
 
+# Everything the webapp build reads. public/index.html is the last output of a
+# successful compile-webapp, so it doubles as the "build is up to date" marker:
+# make skips the build when no source is newer than it.
+WEBAPP_SOURCES := $(shell find app/src app/build-tools translations/app -type f) \
+	$(wildcard app/package.json app/package-lock.json app/.env app/.babelrc.json \
+		app/.parcelrc app/purgecss.config.js app/svgo.config.json)
+
+public/index.html: $(WEBAPP_SOURCES)
+	$(MAKE) compile-webapp
+
 lint-api:
 	cd api
 	composer install --quiet
@@ -175,7 +185,7 @@ start-dev: dev
 		-v "$(CURDIR):/zusam:z" \
 		$(DEV_OCI_IMAGE)
 
-start-test: prod
+start-test: public/index.html prod
 	$(CONTAINER_PGRM) run --rm -it --name "zusam" \
 		$(USERNS) --user 0:0 \
 		-p 8080:8080 \

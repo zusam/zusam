@@ -19,7 +19,7 @@ Run `make` with no arguments to see available targets.
 | `make dev` | Build the `zusam-dev` development container image |
 | `make prod` | Build the `zusam` production container image |
 | `make start-dev` | Build and start a dev container with the repo mounted (for running PHP/JS tooling) |
-| `make start-test` | Build and start a production container with local sources mounted (for manual testing) |
+| `make start-test` | If the webapp sources changed, compile the webapp. Then build and start a production container with local sources mounted (for manual testing) |
 | `make compile-webapp` | Install frontend dependencies, build, and copy output to `public/` |
 | `make lint` | Run all linters inside a dev container |
 | `make fmt` | Run all formatters inside a dev container |
