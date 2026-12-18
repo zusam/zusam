@@ -65,6 +65,11 @@
     "stylelint-config-standard-scss": "^15.0.1",
     "svgo": "^4.0.0"
   },
+  "overrides": {
+    "@mischnic/json-sourcemap": {
+      "@lezer/lr": "1.4.13"
+    }
+  },
   "alias": {
     "react": "preact/compat",
     "react-dom/test-utils": "preact/test-utils",
