@@ -12,10 +12,20 @@ ifeq ($(ROOTLESS),true)
 USERNS := --userns=keep-id
 endif
 
-TARGETS := dev prod compile-webapp integ-tests lint fmt unit-tests start-test start-dev
+TARGETS := dev prod compile-webapp integ-tests lint fmt unit-tests start-test start-dev \
+	update-api-deps update-app-deps \
+	release-prepare release-pr release-finish release-image
 DEV_OCI_IMAGE := zusam-dev
 PROD_OCI_IMAGE := zusam
 PLAYWRIGHT_WORKERS := 1
+
+# Runs the command that follows it in the dev image, with the repository mounted
+# and owned by the host user. Each target gets its own container name.
+DEV_RUN = $(CONTAINER_PGRM) run --rm -it --name "zusam-$@" \
+	$(USERNS) --user $(UID):$(GID) \
+	-e UID=$(UID) -e GID=$(GID) \
+	-v "$(CURDIR):/zusam:z" \
+	$(DEV_OCI_IMAGE)
 
 nothing:
 	@echo "Available targets: $(TARGETS)"
@@ -29,6 +39,7 @@ prod:
 	$(CONTAINER_PGRM) build -t $(PROD_OCI_IMAGE) -f Dockerfile .
 
 compile-webapp-local:
+	set -e
 	cd app
 	mkdir -p dist
 	npm install --save-dev
@@ -38,12 +49,7 @@ compile-webapp-local:
 	cp -r dist/* ../public/
 
 compile-webapp: dev
-	$(CONTAINER_PGRM) run --rm -it --name "zusam-lint" \
-		$(USERNS) --user $(UID):$(GID) \
-		-e UID=$(UID) -e GID=$(GID) \
-		-v "$(CURDIR):/zusam:z" \
-		$(DEV_OCI_IMAGE) \
-		make compile-webapp-local
+	$(DEV_RUN) make compile-webapp-local
 
 # Everything the webapp build reads. public/index.html is the last output of a
 # successful compile-webapp, so it doubles as the "build is up to date" marker:
@@ -98,22 +104,12 @@ fmt-integ-tests:
 lint-local: lint-api lint-app lint-integ-tests
 
 lint: dev
-	$(CONTAINER_PGRM) run --rm -it --name "zusam-lint" \
-		$(USERNS) --user $(UID):$(GID) \
-		-e UID=$(UID) -e GID=$(GID) \
-		-v "$(CURDIR):/zusam:z" \
-		$(DEV_OCI_IMAGE) \
-		make lint-local
+	$(DEV_RUN) make lint-local
 
 fmt-local: fmt-api fmt-app fmt-integ-tests
 
 fmt: dev
-	$(CONTAINER_PGRM) run --rm -it --name "zusam-lint" \
-		$(USERNS) --user $(UID):$(GID) \
-		-e UID=$(UID) -e GID=$(GID) \
-		-v "$(CURDIR):/zusam:z" \
-		$(DEV_OCI_IMAGE) \
-		make fmt-local
+	$(DEV_RUN) make fmt-local
 
 unit-tests-local:
 	cd api
@@ -124,12 +120,41 @@ unit-tests-local:
 	php bin/composer lint
 
 unit-tests: dev
-	$(CONTAINER_PGRM) run --rm -it --name "zusam" \
-		$(USERNS) --user $(UID):$(GID) \
-		-e UID=$(UID) -e GID=$(GID) \
-		-v "$(CURDIR):/zusam:z" \
-		$(DEV_OCI_IMAGE) \
-		make unit-tests-local
+	$(DEV_RUN) make unit-tests-local
+
+# Update the packages to the newest versions that composer.json and package.json
+# allow. The lock files change, but composer.json and package.json do not.
+update-api-deps-local:
+	set -e
+	cd api
+	composer update --no-interaction
+
+update-api-deps: dev
+	$(DEV_RUN) make update-api-deps-local
+
+update-app-deps-local:
+	set -e
+	cd app
+	npm update
+
+update-app-deps: dev
+	$(DEV_RUN) make update-app-deps-local
+
+# The release steps of dev/release-checklist.md. They run on the host, because
+# dev/release.py needs git, gh, and podman or docker. release-prepare asks for the
+# version, unless you give it with VERSION=X.Y.Z.
+release-prepare:
+	uv run dev/release.py prepare $(VERSION)
+
+release-pr:
+	uv run dev/release.py pr
+
+release-finish:
+	uv run dev/release.py finish
+
+release-image:
+	$(if $(VERSION),,$(error Give the version: make release-image VERSION=X.Y.Z))
+	uv run dev/release.py image $(VERSION)
 
 define RUN_PLAYWRIGHT
 	docker network create playwright-network
@@ -213,4 +238,4 @@ integ-tests: prod
 clean:
 	rm -f Dockerfile
 
-.PHONY: nothing $(TARGETS) lint-local lint-api lint-app lint-integ-tests fmt-local fmt-api fmt-app fmt-integ-tests compile-webapp-local clean unit-tests-local
+.PHONY: nothing $(TARGETS) lint-local lint-api lint-app lint-integ-tests fmt-local fmt-api fmt-app fmt-integ-tests compile-webapp-local clean unit-tests-local update-api-deps-local update-app-deps-local

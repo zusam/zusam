@@ -24,6 +24,12 @@ Run `make` with no arguments to see available targets.
 | `make lint` | Run all linters inside a dev container |
 | `make fmt` | Run all formatters inside a dev container |
 | `make integ-tests` | Build the production image, run integration tests, and tear down containers |
+| `make update-api-deps` | Update the PHP packages in `api/composer.lock` to the newest versions that `api/composer.json` allows |
+| `make update-app-deps` | Update the npm packages in `app/package-lock.json` to the newest versions that `app/package.json` allows |
+| `make release-prepare` | Ask for the new version and make the release commit on `next`. See [release-checklist.md](release-checklist.md) |
+| `make release-pr` | Push `next` and open the release pull request |
+| `make release-finish` | After the merge, tag the release, publish it on GitHub, and push the image to docker.io |
+| `make release-image VERSION=X.Y.Z` | Build the image of an existing tag and push it to docker.io |
 
 ## Container images
 
@@ -54,6 +60,11 @@ do end up with files stranded on a subuid, reclaim them without root:
 ```bash
 podman unshare chown -R 0:0 .   # run from the repository root
 ```
+
+This command cannot change a file of the host root user, because rootless podman cannot map
+that user. If the source of a bind mount does not exist, rootful docker creates it as a
+directory of the host root user. `make start-dev` shows these files as
+`chown: ... Operation not permitted`, and then it opens the shell. To remove them, use `sudo`.
 
 ## Typical workflows
 
