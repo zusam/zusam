@@ -2,7 +2,7 @@
 
 To upgrade, follow the [upgrade guide](https://github.com/zusam/zusam/blob/master/documentation/update.md).
 
-## [Unreleased]
+## [0.6.2] - 2026-12-18
 
 ### Log
 * Fix user profile data leak across groups; restrict email to /me and require a shared group to read another user (@nrobinaubertin)
