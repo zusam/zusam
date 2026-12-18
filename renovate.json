@@ -4,5 +4,8 @@
     "config:recommended",
     "schedule:weekly"
   ],
-  "baseBranches": ["next"]
+  "baseBranches": ["next"],
+  "dockerfile": {
+    "managerFilePatterns": ["/^container/dockerfile/.+\\.docker$/"]
+  }
 }

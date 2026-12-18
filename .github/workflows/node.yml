@@ -14,11 +14,11 @@ jobs:
     steps:
     # https://github.com/marketplace/actions/checkout
     - name: Checkout code
-      uses: actions/checkout@v6.0.2
+      uses: actions/checkout@v6.1.0
 
     # https://github.com/actions/setup-node
     - name: Set up Node.js
-      uses: actions/setup-node@v6.2.0
+      uses: actions/setup-node@v6.4.0
       with:
         node-version: ${{ matrix.node-version }}
 

@@ -2,6 +2,34 @@
 
 To upgrade, follow the [upgrade guide](https://github.com/zusam/zusam/blob/master/documentation/update.md).
 
+## [0.6.2] - 2026-12-18
+
+### Log
+* Fix user profile data leak across groups; restrict email to /me and require a shared group to read another user (@nrobinaubertin)
+* Restrict access to a notification to its owner (@nrobinaubertin)
+* Block link previews of local and private network addresses, and require login for `/api/links/by_url`. Public posts now load their embeds by link id (@nrobinaubertin)
+* Prevent the discovery of valid usernames through the response time of the login (@Neriderc)
+* #262 Read all application configuration from `data/config` and add the `zusam:config:show` command (@nrobinaubertin)
+* #277 Support rootless podman in the Makefile (@nrobinaubertin)
+* #249 Add a Playwright test suite and fix a number of minor issues (@Neriderc)
+* #248 Cancel the pending embed fetch of a sent message (@nrobinaubertin)
+* #247 Clear input elements after use (@nrobinaubertin)
+* #236 Show more specific error messages on the login page (@Neriderc)
+* #226 Improve the emoji picker for message reactions (@Neriderc)
+* #220 Add `MAILER_FROM` to set the sender address of emails (@Neriderc)
+* #218 Add `ALLOW_CREATE_GROUP` to disable group creation, and the `zusam:group:create` command (@Neriderc)
+* #217 Ask for confirmation before destructive actions (@Neriderc)
+* #204 Build emails with the MJML framework (@Neriderc)
+* #219 Fix notifications of deleted messages (@Neriderc)
+* #214 Fix the API key reset loop, and the bookmark page for users without bookmarks (@Neriderc)
+* #205 Fix the settings page not updating on save, and JSON in notifications for messages without a title (@Neriderc)
+
+### Remarks
+
+Security, feature and bugfix release.  
+This update has no database structure change.  
+The container no longer copies environment variables such as `ALLOW_EMAIL`, `DOMAIN`, `LANG` or `MAILER_DSN` into `data/config` at first start. Set these values in `data/config`. Existing `data/config` files keep working. See the [Docker documentation](documentation/docker.md#configuration).
+
 ## [0.6.1] - 2026-03-01
 
 ### Log

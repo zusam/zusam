@@ -10,13 +10,13 @@ jobs:
     steps:
       # https://github.com/marketplace/actions/checkout
       - name: Checkout code
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v6.1.0
 
       - name: Set up Python
         # https://github.com/actions/setup-python
         uses: actions/setup-python@v6.2.0
         with:
-          python-version: '3.14'
+          python-version: '3.15'
 
       - name: Set up Docker
         # https://github.com/marketplace/actions/docker-setup-docker

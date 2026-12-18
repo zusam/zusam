@@ -63,7 +63,6 @@ class Mailer
         try {
             $email = new TemplatedEmail()
                 ->subject($this->translator->trans('notification.email.subject'))
-                ->from('noreply@'.$this->domain)
                 ->to($user->getLogin())
                 ->locale($lang)
                 ->text(
@@ -77,15 +76,15 @@ class Mailer
                         ]
                     )
                 )
-                ->html($this->twig->render(
-                    $this->getTemplatePath('notification-email', 'html'),
+                ->htmlTemplate($this->getTemplatePath('notification-email', 'html'))
+                ->context(
                     [
                         'base_url' => $this->url->getBaseUrl(),
                         'notifications' => $notifications,
                         'user' => $user,
                         'unsubscribe_token' => $unsubscribe_token,
                     ]
-                ))
+                )
             ;
 
             return $this->sendMail($email);
@@ -114,7 +113,6 @@ class Mailer
         try {
             $email = new TemplatedEmail()
                 ->subject($this->translator->trans('password.reset.email.subject'))
-                ->from('noreply@'.$this->domain)
                 ->to($user->getLogin())
                 ->locale($lang)
                 ->text(
@@ -129,17 +127,15 @@ class Mailer
                         ]
                     )
                 )
-                ->html(
-                    $this->twig->render(
-                        $this->getTemplatePath('password-reset-mail', 'html'),
-                        [
-                            'name' => ucfirst($user->getName()),
-                            'url' => $this->url->getBaseUrl()
-                                .'/password-reset'
-                                .'?mail='.urlencode($user->getLogin())
-                                .'&key='.$token,
-                        ]
-                    )
+                ->htmlTemplate($this->getTemplatePath('password-reset-mail', 'html'))
+                ->context(
+                    [
+                        'name' => ucfirst($user->getName()),
+                        'url' => $this->url->getBaseUrl()
+                            .'/password-reset'
+                            .'?mail='.urlencode($user->getLogin())
+                            .'&key='.$token,
+                    ]
                 )
             ;
 
