@@ -67,7 +67,7 @@
   },
   "overrides": {
     "@mischnic/json-sourcemap": {
-      "@lezer/lr": "1.4.13"
+      "@lezer/lr": "1.4.14"
     }
   },
   "alias": {
